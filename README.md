@@ -120,6 +120,12 @@ Tests cover the statistics on the sample file, PNG output, NaN handling, BOM inp
 - Errors return short messages, never stack traces.
 - The Docker image runs as a non-root user; runtime dependencies are pinned and separate from dev dependencies.
 - There is no authentication: the service stores nothing and spends no money, but run it on a private network or behind an authenticating proxy if exposed.
+- `pip-audit` runs on every push with one documented exception, CVE-2026-137940 (see below).
+
+### Dependency audit history
+
+- **Until 2026-12-23** the audit ran with no exceptions. That day it began to fail on `main` and on every pull request: [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) affects all Pillow releases up to 13.0.0, the newest one, so there was no version to move to. Pillow comes in through matplotlib.
+- **On 2026-12-24** that single ID was ignored in CI. The bug is a crash in Pillow's `ImageMath` integer division; FinFlow only writes PNGs, never opens an uploaded image and never loads `ImageMath`. A test fails if that stops being true. Any other advisory still fails CI. The exception should be removed once a fixed Pillow is released.
 
 ## Limitations / next steps
 

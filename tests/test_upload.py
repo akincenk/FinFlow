@@ -1,4 +1,5 @@
 import base64
+import sys
 from pathlib import Path
 
 import pytest
@@ -149,3 +150,10 @@ def test_ledger_with_invalid_rows_rejected(csv):
     r = upload(csv)
     assert r.status_code == 400
     assert "1 row(s)" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("csv", [EXAMPLE, TRANSACTIONS])
+def test_vulnerable_pillow_module_is_never_loaded(csv):
+    # CI ignores CVE-2026-137940 (Pillow ImageMath) only because this holds.
+    assert upload(csv).status_code == 200
+    assert not {"PIL.ImageMath", "PIL._imagingmath"} & sys.modules.keys()

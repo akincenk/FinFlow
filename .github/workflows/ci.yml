@@ -27,7 +27,9 @@ jobs:
       - run: ruff format --check .
       - run: pytest -q
       - name: Audit dependencies for known vulnerabilities
-        run: pip install pip-audit && pip-audit -r requirements.txt -r requirements-dev.txt
+        # CVE-2026-137940 (Pillow ImageMath): every release up to 13.0.0 is affected and no fixed one exists yet.
+        # FinFlow never loads ImageMath (tests/test_upload.py checks it). Remove once a fixed Pillow is released.
+        run: pip install pip-audit && pip-audit -r requirements.txt -r requirements-dev.txt --ignore-vuln CVE-2026-137940
 
   docker:
     runs-on: ubuntu-latest
